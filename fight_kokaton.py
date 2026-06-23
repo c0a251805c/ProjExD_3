@@ -160,6 +160,35 @@ class Score:
         self.img = self.fonto.render(f"Score:{self.score}",0,self.color)
         screen.blit(self.img,self.rct)
 
+class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self,bomb:"Bomb"):
+        """
+        エフェクトを初期化する。
+        引数bomb
+        """
+        img0 = pg.image.load("fig/explosion.gif")
+        self.imgs = [img0,pg.transform.flip(img0,True,True)]
+
+        self.rct = img0.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 20
+    
+    def update(self,screen:pg.Surface):
+        """
+        爆発の経過時間を計算し、正の間はSurfaceリストを交互に切り替えて爆発を演出する
+        引数：screen:画面Surface
+        """
+        self.life -= 1
+        if self.life>0:
+            screen.blit(self.imgs[self.life % 2],self.rct)
+
+
+
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -178,6 +207,7 @@ def main():
 
     score = Score()
     beams = []
+    exps = []
 
 
     while True:
@@ -187,7 +217,7 @@ def main():
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 beams.append(Beam(bird))
            # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                            
         screen.blit(bg_img, [0, 0])
 
         for bomb in bombs:
@@ -201,15 +231,18 @@ def main():
                 return
         for i,bomb in enumerate(bombs):
             for j,beam in enumerate(beams):
-                if beam is not None:
+                if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
                         bird.change_img(6,screen)
                         pg.display.update()
+                        exps.append(Explosion(bomb))
                         beams[j] = None
                         bombs[i] = None
                         score.score += 1
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
+        exps = [exp for exp in exps if exp.life > 0]
+
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -218,6 +251,8 @@ def main():
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
+        for exp in exps:
+            exp.update(screen)
 
         score.update(screen)
    
