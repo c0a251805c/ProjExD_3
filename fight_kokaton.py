@@ -58,6 +58,8 @@ class Bird:
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
 
+        self.dire = (+5,0)
+
     def change_img(self, num: int, screen: pg.Surface):
         """
         こうかとん画像を切り替え，画面に転送する
@@ -85,6 +87,9 @@ class Bird:
             self.img = __class__.imgs[tuple(sum_mv)]
         screen.blit(self.img, self.rct)
 
+        if not (sum_mv[0] == 0 and sum_mv[1] == 0):
+            self.dire = sum_mv 
+
 
 class Beam:
     """
@@ -101,6 +106,7 @@ class Beam:
         self.rct.left = bird.rct.right #こうかとんの右座標
         self.vx, self.vy = +5, 0
 
+        
     def update(self, screen: pg.Surface):
         """
         ビームを速度ベクトルself.vx, self.vyに基づき移動させる
@@ -108,7 +114,9 @@ class Beam:
         """
         if check_bound(self.rct) == (True, True):
             self.rct.move_ip(self.vx, self.vy)
-            screen.blit(self.img, self.rct)    
+            screen.blit(self.img, self.rct) 
+
+          
 
 
 class Bomb:
@@ -183,11 +191,7 @@ class Explosion:
         """
         self.life -= 1
         if self.life>0:
-            screen.blit(self.imgs[self.life % 2],self.rct)
-
-
-
-
+            screen.blit(self.imgs[self.life % 2],self.rct)    
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
