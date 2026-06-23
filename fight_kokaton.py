@@ -229,6 +229,7 @@ def main():
                 pg.display.update()
                 time.sleep(1)
                 return
+            
         for i,bomb in enumerate(bombs):
             for j,beam in enumerate(beams):
                 if beam is not None and bomb is not None:
